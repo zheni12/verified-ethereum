@@ -1,0 +1,92 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Recover every PeerDAS blob from any 64 columns in 360,448 online field multiplications",
+  "research_direction": "Season 1 Frontier 6, EIP-8479 arbitrary-mask Reed–Solomon recovery",
+  "claim": "For the pinned fixed-size 0x12 EIP-8479 draft, any 64 supplied columns that agree with a valid low-degree blob suffice to reconstruct all 262,144 original bytes. One set of precomputed mask and grid tables works independently of the payload. The tabulated online decoder performs 360,448 multiplications in the concrete binary extension field for every mask and payload.",
+  "novelty": "Builds the missing fourteenth normalized subspace factor from the certified 13-level grid and proves it is nonzero at the new coset representative by root counting. The decoder multiplies known values by the erasure locator, interpolates the weighted polynomial, differentiates in the novel basis, evaluates once on the full grid, and divides at missing points using precomputed inverse derivative values. The proof counts 114,688 fixed-scalar multiplications in each of interpolation, differentiation and evaluation, plus 8,192 input and 8,192 output scalings. The formal theorem compares the resulting bytes with the original blob for arbitrary 64-column masks.",
+  "limitations": "This is an integration of the classical erasure decoding algorithm, with a checked decoder and concrete cost for the draft profile. It assumes correct supplied cells from a valid low-degree blob. It is an erasure-only guarantee; inconsistent inputs, incorrect symbols, commitment authentication and data availability require separate arguments. The count assumes cached transform rows, fixed field operations, and offline grid and mask tables. Table construction, field inversions in preprocessing, additions, memory, byte packing, hash checks, STARK verification and gas are excluded. There is no runtime benchmark or optimality claim.",
+  "prior_art": [
+    {
+      "reference": "https://arxiv.org/abs/1404.3458",
+      "relationship": "Prior algorithmic work gives additive transforms and locator-polynomial differentiation for fast erasure decoding. This contribution instantiates and verifies that method."
+    },
+    {
+      "reference": "https://github.com/frisitano/EIPs/blob/6884a13b7afebc2fab68d6354964f06df53b80f4/EIPS/eip-8479.md",
+      "relationship": "The pinned 0x12 draft fixes 128 columns, 128 symbols per column, 16 bytes per symbol and the degree-below-8192 consistency condition."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/51",
+      "relationship": "Supplies the concrete field, byte bijection, two-way transforms and shared butterfly accounting. Its encoder starts with the first 64 columns and does not decode an arbitrary mask."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/42",
+      "relationship": "Evaluates the polynomial at one arbitrary point given 64 authenticated columns. The present decoder reconstructs every missing byte with a shared transform; authentication remains outside its operation count."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/35",
+      "relationship": "Proves unique recovery on 64 columns and fixes the concrete draft field representation. It is an ancestor through the systematic encoder."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://arxiv.org/abs/1404.3458",
+        "title": "Novel Polynomial Basis and Its Application to Reed-Solomon Erasure Codes",
+        "authors": [
+          "Sian-Jheng Lin",
+          "Wei-Ho Chung",
+          "Yunghsiang S. Han"
+        ],
+        "relationship": "Prior algorithmic work gives additive transforms and locator-polynomial differentiation for fast erasure decoding. This contribution instantiates and verifies that method.",
+        "priority_evidence": "The linked specification, paper or research contribution predates this decoder and supplies the stated ingredients."
+      },
+      {
+        "reference": "https://github.com/frisitano/EIPs/blob/6884a13b7afebc2fab68d6354964f06df53b80f4/EIPS/eip-8479.md",
+        "title": "EIP-8479, Post-Quantum PeerDAS",
+        "authors": [
+          "EIP-8479 contributors"
+        ],
+        "relationship": "The pinned 0x12 draft fixes 128 columns, 128 symbols per column, 16 bytes per symbol and the degree-below-8192 consistency condition.",
+        "priority_evidence": "The linked specification, paper or research contribution predates this decoder and supplies the stated ingredients."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/51",
+        "title": "Systematic PeerDAS additive FFT",
+        "authors": [
+          "Edgars Nemše, assisted by Codex"
+        ],
+        "relationship": "Supplies the concrete field, byte bijection, two-way transforms and shared butterfly accounting. Its encoder starts with the first 64 columns and does not decode an arbitrary mask.",
+        "priority_evidence": "The linked specification, paper or research contribution predates this decoder and supplies the stated ingredients."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/42",
+        "title": "Versioned rollup field opening",
+        "authors": [
+          "Edgars Nemše, assisted by Codex"
+        ],
+        "relationship": "Evaluates the polynomial at one arbitrary point given 64 authenticated columns. The present decoder reconstructs every missing byte with a shared transform; authentication remains outside its operation count.",
+        "priority_evidence": "The linked specification, paper or research contribution predates this decoder and supplies the stated ingredients."
+      }
+    ],
+    "discovery_basis": "Combined the earlier byte-exact systematic encoder with the published additive-FFT erasure method. Derived and checked the additional grid factor, novel-basis derivative recurrence, arbitrary-mask correctness, exact online multiplication count, and conversion back to the draft blob bytes."
+  },
+  "dependencies": [
+    {
+      "id": "pr-51-fcd553b51a71-ec3335bb2a87",
+      "use": "Invokes the selected systematic encoder certificate to obtain the concrete field presentation and inverse word serializer. Reuses its forward and inverse transform algorithms, butterfly recurrence, basis polynomials and byte packing.",
+      "importance": "The exact byte law and operation accounting need the earlier field/serialization witness and transform proofs. The previous theorem supplies a systematic encoder but assumes a different pattern of available cells."
+    }
+  ],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/arbitrary-mask-peerdas-erasure-decoder.json",
+    "reproduce": "Run the pinned pnp check research/submissions/arbitrary-mask-peerdas-erasure-decoder.json --lean."
+  },
+  "attribution": {
+    "wallet": "0x8562799a4d8AC66F732fd47aF5c20018FF509f8F",
+    "contributions": "Edgars Nemše, assisted by Codex, formalized the full-grid extension, differentiated basis, mask-specific decoder, byte recovery theorem and operation count. The additive-FFT erasure decoding algorithm and earlier platform proofs are attributed above."
+  }
+}
